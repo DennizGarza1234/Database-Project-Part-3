@@ -71,26 +71,6 @@ CREATE TABLE Notifications (
         REFERENCES Players(PlayerID)
 );
 
--- 1. Rename PlayerID to StakeholderID in players table
-ALTER TABLE players
-CHANGE COLUMN PlayerID StakeholderID INT NOT NULL;
-
--- Remove AUTO_INCREMENT if it exists (StakeholderID comes from stakeholders)
-ALTER TABLE players MODIFY StakeholderID INT;
-
--- Set StakeholderID as Primary Key
-ALTER TABLE players
-DROP PRIMARY KEY,
-ADD PRIMARY KEY (StakeholderID);
-
--- Add Foreign Key from players -> stakeholders
-ALTER TABLE players
-ADD CONSTRAINT fk_players_stakeholder
-FOREIGN KEY (StakeholderID)
-REFERENCES stakeholders(StakeholderID)
-ON DELETE CASCADE;
-
--- 2. Rename CoachID to StakeholderID in coaches table
 ALTER TABLE coaches
 CHANGE COLUMN CoachID StakeholderID INT NOT NULL;
 
@@ -106,23 +86,6 @@ FOREIGN KEY (StakeholderID)
 REFERENCES stakeholders(StakeholderID)
 ON DELETE CASCADE;
 
--- 3. Update attendance to reference players.StakeholderID
-ALTER TABLE attendance
-DROP FOREIGN KEY attendance_ibfk_1, 
-ADD CONSTRAINT fk_attendance_player
-FOREIGN KEY (PlayerID)
-REFERENCES players(StakeholderID)
-ON DELETE CASCADE;
-
--- 4. Update performance_stats to reference players.StakeholderID
-ALTER TABLE performance_stats
-DROP FOREIGN KEY performance_stats_ibfk_1, 
-ADD CONSTRAINT fk_performance_player
-FOREIGN KEY (PlayerID)
-REFERENCES players(StakeholderID)
-ON DELETE CASCADE;
-
--- 5. Update notifications to reference stakeholders.StakeholderID
 ALTER TABLE notifications
 DROP FOREIGN KEY notifications_ibfk_1, 
 ADD CONSTRAINT fk_notifications_recipient
@@ -214,46 +177,47 @@ INSERT INTO Players (FirstName, LastName, Position, JerseyNumber, DateOfBirth, N
 ('Amy', 'Nelson', 'Center', 18, '1999-04-04', 'USA'),
 ('Brian', 'Owen', 'Guard', 4, '1995-03-03', 'USA');
 
-INSERT INTO Coaches (FirstName, LastName, Role, DateOfBirth, Nationality) VALUES
-('Bob', 'Smith', 'Head Coach', '1975-03-12', 'USA'),
-('Emma', 'Davis', 'Assistant Coach', '1980-05-30', 'USA'),
-('Henry', 'Brown', 'Assistant Coach', '1978-07-19', 'Canada'),
-('Larry', 'King', 'Head Coach', '1973-01-25', 'USA'),
-('Paula', 'Adams', 'Coach', '1982-04-10', 'USA'),
-('Steve', 'Fox', 'Coach', '1976-09-05', 'USA'),
-('Vera', 'Hall', 'Coach', '1979-11-20', 'USA'),
-('Amy', 'Parker', 'Assistant Coach', '1981-12-12', 'USA'),
-('Derek', 'Stone', 'Coach', '1974-06-22', 'USA'),
-('Gina', 'Vance', 'Assistant Coach', '1983-08-14', 'USA'),
-('Leo', 'Allen', 'Coach', '1977-02-28', 'USA'),
-('Mark', 'Baker', 'Head Coach', '1970-07-18', 'USA'),
-('Nina', 'Wallace', 'Assistant Coach', '1984-03-17', 'USA'),
-('Oscar', 'Young', 'Coach', '1975-01-09', 'USA'),
-('Paula', 'Zane', 'Coach', '1982-10-21', 'USA'),
-('Quincy', 'Bell', 'Assistant Coach', '1980-11-30', 'USA'),
-('Rachel', 'Clark', 'Coach', '1979-05-05', 'USA'),
-('Steve', 'Fox', 'Head Coach', '1976-09-05', 'USA'),
-('Tina', 'Grant', 'Assistant Coach', '1983-01-12', 'USA'),
-('Ulysses', 'Grant', 'Coach', '1974-04-20', 'USA'),
-('Vera', 'Hall', 'Head Coach', '1979-11-20', 'USA'),
-('Will', 'King', 'Assistant Coach', '1982-08-08', 'USA'),
-('Xena', 'Lane', 'Coach', '1975-09-14', 'USA'),
-('Yvonne', 'Moore', 'Assistant Coach', '1981-12-25', 'USA'),
-('Zach', 'Nelson', 'Coach', '1976-03-30', 'USA'),
-('Amy', 'Parker', 'Head Coach', '1981-12-12', 'USA'),
-('Brian', 'Quinn', 'Assistant Coach', '1983-07-07', 'USA'),
-('Cindy', 'Ross', 'Coach', '1978-10-11', 'USA'),
-('Derek', 'Stone', 'Head Coach', '1974-06-22', 'USA'),
-('Ella', 'Turner', 'Assistant Coach', '1985-05-05', 'USA'),
-('Fred', 'Underwood', 'Coach', '1977-09-09', 'USA'),
-('Gina', 'Vance', 'Head Coach', '1983-08-14', 'USA'),
-('Harry', 'West', 'Assistant Coach', '1979-03-03', 'USA'),
-('Isabel', 'Xu', 'Coach', '1975-11-11', 'USA'),
-('Jason', 'Young', 'Head Coach', '1972-12-12', 'USA'),
-('Kelly', 'Zane', 'Assistant Coach', '1980-02-02', 'USA'),
-('Leo', 'Allen', 'Coach', '1977-02-28', 'USA'),
-('Mia', 'Baker', 'Head Coach', '1974-04-04', 'USA'),
-('Nick', 'Carter', 'Assistant Coach', '1979-09-09', 'USA');
+INSERT INTO Coaches (StakeholderID, FirstName, LastName, Role, DateOfBirth, Nationality) VALUES
+(1, 'Bob', 'Smith', 'Head Coach', '1975-03-12', 'USA'),
+(2, 'Emma', 'Davis', 'Assistant Coach', '1980-05-30', 'USA'),
+(3, 'Henry', 'Brown', 'Assistant Coach', '1978-07-19', 'Canada'),
+(4, 'Larry', 'King', 'Head Coach', '1973-01-25', 'USA'),
+(5, 'Paula', 'Adams', 'Coach', '1982-04-10', 'USA'),
+(6, 'Steve', 'Fox', 'Coach', '1976-09-05', 'USA'),
+(7, 'Vera', 'Hall', 'Coach', '1979-11-20', 'USA'),
+(8, 'Amy', 'Parker', 'Assistant Coach', '1981-12-12', 'USA'),
+(9, 'Derek', 'Stone', 'Coach', '1974-06-22', 'USA'),
+(10, 'Gina', 'Vance', 'Assistant Coach', '1983-08-14', 'USA'),
+(11, 'Leo', 'Allen', 'Coach', '1977-02-28', 'USA'),
+(12, 'Mark', 'Baker', 'Head Coach', '1970-07-18', 'USA'),
+(13, 'Nina', 'Wallace', 'Assistant Coach', '1984-03-17', 'USA'),
+(14, 'Oscar', 'Young', 'Coach', '1975-01-09', 'USA'),
+(15, 'Paula', 'Zane', 'Coach', '1982-10-21', 'USA'),
+(16, 'Quincy', 'Bell', 'Assistant Coach', '1980-11-30', 'USA'),
+(17, 'Rachel', 'Clark', 'Coach', '1979-05-05', 'USA'),
+(18, 'Steve', 'Fox', 'Head Coach', '1976-09-05', 'USA'),
+(19, 'Tina', 'Grant', 'Assistant Coach', '1983-01-12', 'USA'),
+(20, 'Ulysses', 'Grant', 'Coach', '1974-04-20', 'USA'),
+(21, 'Vera', 'Hall', 'Head Coach', '1979-11-20', 'USA'),
+(22, 'Will', 'King', 'Assistant Coach', '1982-08-08', 'USA'),
+(23, 'Xena', 'Lane', 'Coach', '1975-09-14', 'USA'),
+(24, 'Yvonne', 'Moore', 'Assistant Coach', '1981-12-25', 'USA'),
+(25, 'Zach', 'Nelson', 'Coach', '1976-03-30', 'USA'),
+(26, 'Amy', 'Parker', 'Head Coach', '1981-12-12', 'USA'),
+(27, 'Brian', 'Quinn', 'Assistant Coach', '1983-07-07', 'USA'),
+(28, 'Cindy', 'Ross', 'Coach', '1978-10-11', 'USA'),
+(29, 'Derek', 'Stone', 'Head Coach', '1974-06-22', 'USA'),
+(30, 'Ella', 'Turner', 'Assistant Coach', '1985-05-05', 'USA'),
+(31, 'Fred', 'Underwood', 'Coach', '1977-09-09', 'USA'),
+(32, 'Gina', 'Vance', 'Head Coach', '1983-08-14', 'USA'),
+(33, 'Harry', 'West', 'Assistant Coach', '1979-03-03', 'USA'),
+(34, 'Isabel', 'Xu', 'Coach', '1975-11-11', 'USA'),
+(35, 'Jason', 'Young', 'Head Coach', '1972-12-12', 'USA'),
+(36, 'Kelly', 'Zane', 'Assistant Coach', '1980-02-02', 'USA'),
+(37, 'Leo', 'Allen', 'Coach', '1977-02-28', 'USA'),
+(38, 'Mia', 'Baker', 'Head Coach', '1974-04-04', 'USA'),
+(39, 'Nick', 'Carter', 'Assistant Coach', '1979-09-09', 'USA');
+
 
 
 INSERT INTO Games (Opponent, GameDate, Location, HomeOrAway) VALUES
